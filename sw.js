@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blazin-shinobis-v45-pwa-1';
+const CACHE_NAME = 'blazin-shinobis-v46-pwa-1';
 const ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
     url.includes('unpkg.com') ||
     url.includes('stun:') ||
     url.includes('turn:') ||
-    !url.startsWith(self.location.origin)
+    !url.startsWith(self.location.origin) || url.endsWith('.mp4')
   ) {
     return;
   }

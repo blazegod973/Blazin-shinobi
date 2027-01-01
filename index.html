@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>BLAZIN SHINOBIS — Great Ninja War v45 (Arcade Visuals · Expressions · Parry · Online P2P)</title>
+<title>BLAZIN SHINOBIS — Great Ninja War v46 (96-Frame Taijutsu · 4v4 Promo Intro · 100% JP Voice)</title>
 <style>
   :root {
     --cyan: #38f0ff;
@@ -3598,9 +3598,47 @@
   }
   .adv-end-stats span { display: block; font-size: 8.5px; color: #94a3b8; letter-spacing: 0.08em; }
   .adv-end-stats b { font-size: 16px; color: #fef08a; }
+
+  /* === v46 4v4 INTRO PROMO VIDEO OVERLAY === */
+  #v46PromoIntro {
+    position: fixed; inset: 0; z-index: 99999;
+    background: #04060d; display: flex; align-items: center; justify-content: center;
+    opacity: 1; transition: opacity 0.45s ease;
+  }
+  #v46PromoIntro.fading { opacity: 0; pointer-events: none; }
+  #v46PromoIntro.hidden { display: none !important; }
+  #v46PromoVideo {
+    width: 100%; height: 100%; object-fit: cover; background: #04060d;
+  }
+  .v46-promo-skip {
+    position: fixed; bottom: 18px; right: 18px; z-index: 100001;
+    padding: 9px 18px; border-radius: 999px;
+    border: 1.5px solid rgba(255, 224, 130, 0.85);
+    background: rgba(10, 13, 24, 0.78); color: #ffe58f;
+    font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .v46-promo-skip:active { transform: scale(0.95); }
+  .v46-promo-sound {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100001;
+    padding: 9px 20px; border-radius: 999px;
+    border: 1.5px solid rgba(103, 246, 255, 0.85);
+    background: rgba(10, 16, 28, 0.82); color: #7ef7ff;
+    font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.08em;
+    text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .v46-promo-sound.on { border-color: rgba(134, 239, 172, 0.9); color: #86efac; }
+
 </style>
 </head>
 <body>
+  <!-- v46 4v4 Intro Promo Video Overlay -->
+  <div id="v46PromoIntro" role="dialog" aria-label="Blazin Shinobis Intro Promo">
+    <video id="v46PromoVideo" src="video/intro_promo.mp4" playsinline webkit-playsinline autoplay muted preload="metadata"></video>
+    <button id="v46PromoSkipBtn" class="v46-promo-skip" type="button">SKIP INTRO ▸</button>
+    <button id="v46PromoSoundBtn" class="v46-promo-sound" type="button">🔇 TAP FOR SOUND</button>
+  </div>
+
 <div id="app">
 
   <!-- Landscape-Only Rotation Gate -->
@@ -3949,7 +3987,7 @@
 
   <!-- Main Menu -->
   <div id="mainMenu" class="screen-overlay hidden">
-    <div class="menu-logo-kicker">GREAT NINJA WAR · V45 · 336-FRAME · 24-BEAT ULT · 100% JAPANESE VOICE</div>
+    <div class="menu-logo-kicker">GREAT NINJA WAR · V46 · 416-FRAME · 96-FRAME ROKAN · 100% JAPANESE VOICE</div>
     <h1 class="menu-logo">BLAZIN<span>SHINOBIS</span></h1>
     <div class="menu-btn-stack">
       <button id="menuFightBtn" class="menu-btn primary" type="button">FIGHT!</button>
@@ -6409,10 +6447,62 @@
     const img = FIGHTER_STRIPS[id];
     return _safeImgReady(img) ? img : null;
   }
+  const FIGHTER_GRID_96 = new Set(['bram']);
+  const GRID_COLS_96 = 8;
   const FIGHTER_EXPANDED_24 = new Set(['kaze', 'darius']);
   const FIGHTER_EXPANDED_16 = new Set(['tori', 'sora', 'nia', 'milo', 'sol']);
+  function getStripGridDims(strip) {
+    if (!strip) return { cols: 1, rows: 1, total: 1 };
+    const cols = Math.max(1, Math.floor((strip.naturalWidth || STRIP_CELL_W) / STRIP_CELL_W));
+    const rows = Math.max(1, Math.floor((strip.naturalHeight || STRIP_CELL_H) / STRIP_CELL_H));
+    return { cols, rows, total: cols * rows };
+  }
+  function _pickGrid96FrameIndex(f, t) {
+    // 96-frame (8 cols x 12 rows) mobile-safe taijutsu grid mapping (ROKAN / bram.webp)
+    const st = (f && f.state) || 'idle';
+    const mk = String((f && f.moveKey) || '').toLowerCase();
+    const isCrouching = !!(f && f.isKaze && typeof input !== 'undefined' && input && input.down && f.y >= FLOOR_Y - 2 && st !== 'attack' && st !== 'hitstun');
+    const inAir = !!(f && f.y < FLOOR_Y - 8);
+    const mT = (f && typeof f.moveTime === 'number') ? f.moveTime : 0.08;
+    const seq4 = (cols, dur) => cols[Math.max(0, Math.min(cols.length - 1, Math.floor((mT / dur) * cols.length)))];
+    const R = (row, col) => row * GRID_COLS_96 + col;
+
+    if (f && f.koGroundImpact) return R(10, 6);
+    if (st === 'knockdown') return (f && f.y < FLOOR_Y - 14) ? R(10, 5) : R(10, 6);
+    if (st === 'victory' || (typeof koSeq !== 'undefined' && koSeq && koSeq.winner === f && koSeq.t > 0.35)) return R(11, 7);
+    if (st === 'parry') return (mT < 0.08) ? R(9, 2) : R(9, 3);
+    if (st === 'block') return isCrouching ? R(8, 2) : ((f && f.blockFlashTimer > 0.02) ? R(9, 1) : R(9, 0));
+    if (st === 'dash' || st === 'sprint') return R(1, 6);
+    if (st === 'hitstun' || (f && f.hitRecoilTimer > 0)) return (f && f.hitRecoilTimer > 0.12) ? R(10, 5) : R(10, 4);
+    if (st === 'attack') {
+      // Dedicated low sweep strictly on Down + Heavy (Row 8, NEVER neutral moves!)
+      if (mk.includes('crouch_h')) return seq4([R(8,4), R(8,5), R(8,6), R(8,7)], 0.32);
+      if (mk.includes('crouch_l')) return R(8, 3);
+      if (inAir) return R(11, 3);
+      if (mk.includes('heavy_charged')) return seq4([R(7,4), R(7,5), R(7,6), R(7,7)], 0.38);
+      if (mk.includes('throw')) return seq4([R(10,2), R(10,3)], 0.28);
+      if (mk.includes('grab') || mk.includes('grapple')) return seq4([R(10,0), R(10,1)], 0.22);
+      if (mk.includes('special') || mk.includes('super') || mk.includes('rasen') || mk.includes('clone') || mk.includes('cyclone') || mk.includes('push')) {
+        return seq4([R(11,5), R(11,6), R(11,7)], 0.42);
+      }
+      if (mk.includes('launch')) return seq4([R(7,0), R(7,1), R(7,2), R(7,3)], 0.30);
+      if (mk.includes('l4')) return seq4([R(3,4), R(3,5), R(3,6), R(3,7)], 0.30);         // Elbow finisher
+      if (mk.includes('h2')) return seq4([R(6,4), R(6,5), R(6,6), R(6,7)], 0.36);         // Axe heel kick
+      if (mk.includes('l3') || mk.includes('knee')) return seq4([R(3,0), R(3,1), R(3,2), R(3,3)], 0.28); // Power hook
+      if (mk.includes('heavy')) return seq4([R(4,0), R(4,1), R(4,2), R(4,3), R(4,4), R(4,5), R(4,6), R(4,7)], 0.40); // Full 8-frame roundhouse!
+      if (mk.includes('l2') || mk.includes('cross')) return seq4([R(2,4), R(2,5), R(2,6), R(2,7)], 0.24); // Straight cross
+      return seq4([R(2,0), R(2,1), R(2,2), R(2,3)], 0.20);                                // Lead jab
+    }
+    if (inAir) return (f && f.vy < -120) ? R(11, 1) : ((f && f.vy < 120) ? R(11, 2) : R(11, 4));
+    if (isCrouching || st === 'crouch') return R(8, 1);
+    if (st === 'walk') return R(1, Math.floor(t * 9.0) % 4);
+    // Calm breathing fighting stance cycle (R0 c0..c3)
+    const breathe = [R(0,0), R(0,1), R(0,2), R(0,3)];
+    return breathe[Math.floor(t * 2.2) % breathe.length];
+  }
   function pickSpriteFrameIndex(f, t) {
     const fid = (f && f.hero && f.hero.id) ? f.hero.id : (f && f.isKaze ? 'kaze' : 'ren');
+    if (FIGHTER_GRID_96.has(fid)) return _pickGrid96FrameIndex(f, t);
     const is24 = FIGHTER_EXPANDED_24.has(fid);
     const is16 = FIGHTER_EXPANDED_16.has(fid);
     const maxFrame = is24 ? 47 : (is16 ? 31 : 15);
@@ -6534,15 +6624,18 @@
   function drawSpriteFrame(strip, frameIdx, drawX, drawY, drawH, facing, rot, sx, sy, alpha) {
     const aspect = STRIP_CELL_W / STRIP_CELL_H;
     const drawW = drawH * aspect;
-    const totalCols = Math.max(1, Math.floor((strip.naturalWidth || STRIP_CELL_W) / STRIP_CELL_W));
-    const safeIdx = Math.max(0, Math.min(totalCols - 1, Math.floor(frameIdx || 0)));
-    const srcX = safeIdx * STRIP_CELL_W;
+    const dims = getStripGridDims(strip);
+    const safeIdx = Math.max(0, Math.min(dims.total - 1, Math.floor(frameIdx || 0)));
+    const col = safeIdx % dims.cols;
+    const row = Math.floor(safeIdx / dims.cols);
+    const srcX = col * STRIP_CELL_W;
+    const srcY = row * STRIP_CELL_H;
     ctx.save();
     ctx.translate(drawX, drawY);
     ctx.scale((facing >= 0 ? 1 : -1) * sx, sy);
     if (rot) ctx.rotate(rot);
     if (alpha !== undefined && alpha < 0.999) ctx.globalAlpha *= alpha;
-    ctx.drawImage(strip, srcX, 0, STRIP_CELL_W, STRIP_CELL_H, -drawW * 0.5, -drawH + 10, drawW, drawH);
+    ctx.drawImage(strip, srcX, srcY, STRIP_CELL_W, STRIP_CELL_H, -drawW * 0.5, -drawH + 10, drawW, drawH);
     ctx.restore();
   }
   function getFighterSprite(id) {
@@ -11113,7 +11206,7 @@
     if (!attacker || !defender) return;
     const aura = (attacker.hero && attacker.hero.aura) ? attacker.hero.aura : '#fde047';
     const strip = (typeof FIGHTER_STRIPS !== 'undefined' && FIGHTER_STRIPS[attacker.hero.id]) ? FIGHTER_STRIPS[attacker.hero.id] : null;
-    const totalCols = (strip && strip.naturalWidth > 0) ? Math.max(1, Math.floor(strip.naturalWidth / STRIP_CELL_W)) : 16;
+    const totalCols = (strip && strip.naturalWidth > 0) ? getStripGridDims(strip).total : 16;
     const startX = attacker.x;
     const dir = defender.x >= attacker.x ? 1 : -1;
     attacker.facing = dir;
@@ -12285,14 +12378,22 @@
     const aspect = strip ? (STRIP_CELL_W / STRIP_CELL_H) : ((img && img.naturalWidth > 0) ? (img.naturalWidth / Math.max(1, img.naturalHeight)) : 0.72);
     const drawW = drawH * aspect;
     // v35 Exact doubled sprite-strip indices on Character Select (no more random offset frames!)
+    const _cs96 = FIGHTER_GRID_96.has(hero.id);
     const _cs24 = FIGHTER_EXPANDED_24.has(hero.id);
     const _cs16 = FIGHTER_EXPANDED_16.has(hero.id);
     const _csIdle = (hero.id === 'jett') ? 2 : 0; // Zyn standing ready keyframe [1] -> index 2
     let csFrame = _csIdle;
-    if (p >= 0.22 && p < 0.36) csFrame = (_cs24 || _cs16) ? 18 : 6;       // deep crouch [9]/[3] -> doubled
-    else if (p >= 0.36 && p < 0.48) csFrame = (p < 0.42) ? 8 : 9;         // light strike -> smear
-    else if (p >= 0.48 && p < 0.56) csFrame = (p < 0.52) ? 10 : 11;       // heavy strike -> smear
-    else if (p >= 0.56 && p < 0.74) csFrame = (_cs24 || _cs16) ? ((p < 0.65) ? 28 : 29) : ((p < 0.65) ? 12 : 13); // special finisher -> burst!
+    if (_cs96) {
+      if (p >= 0.22 && p < 0.36) csFrame = 8 * 8 + 1;                       // R8 c1: low crouch
+      else if (p >= 0.36 && p < 0.48) csFrame = (p < 0.42) ? 2 * 8 + 2 : 2 * 8 + 6; // jab -> cross impact
+      else if (p >= 0.48 && p < 0.56) csFrame = (p < 0.52) ? 4 * 8 + 3 : 4 * 8 + 4; // roundhouse kick peak
+      else if (p >= 0.56 && p < 0.74) csFrame = (p < 0.65) ? 11 * 8 + 6 : 11 * 8 + 7; // earth jutsu cast
+    } else {
+      if (p >= 0.22 && p < 0.36) csFrame = (_cs24 || _cs16) ? 18 : 6;       // deep crouch [9]/[3] -> doubled
+      else if (p >= 0.36 && p < 0.48) csFrame = (p < 0.42) ? 8 : 9;         // light strike -> smear
+      else if (p >= 0.48 && p < 0.56) csFrame = (p < 0.52) ? 10 : 11;       // heavy strike -> smear
+      else if (p >= 0.56 && p < 0.74) csFrame = (_cs24 || _cs16) ? ((p < 0.65) ? 28 : 29) : ((p < 0.65) ? 12 : 13); // special finisher -> burst!
+    }
 
     // Grounded contact shadow ellipse
     ctx.save();
@@ -14696,5 +14797,63 @@
   });
 
 
-</script></body>
+</script><script>
+  // === v46 4v4 INTRO PROMO VIDEO CONTROLLER (graceful offline/autoplay fallback) ===
+  (function initV46PromoIntro() {
+    const ov = document.getElementById('v46PromoIntro');
+    const vid = document.getElementById('v46PromoVideo');
+    const skipBtn = document.getElementById('v46PromoSkipBtn');
+    const soundBtn = document.getElementById('v46PromoSoundBtn');
+    if (!ov || !vid) return;
+    let dismissed = false;
+    let safetyTimer = null;
+
+    function finishPromo() {
+      if (dismissed) return;
+      dismissed = true;
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      try { vid.pause(); } catch (e) {}
+      ov.classList.add('fading');
+      setTimeout(() => {
+        ov.classList.add('hidden');
+        try {
+          if (typeof mainMenu !== 'undefined' && mainMenu) mainMenu.classList.remove('hidden');
+          if (typeof ensureBgmPlaying === 'function') ensureBgmPlaying();
+        } catch (e) {}
+      }, 420);
+    }
+
+    window.__skipV46Promo = finishPromo;
+
+    if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finishPromo(); });
+    if (soundBtn) soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      try {
+        vid.muted = !vid.muted;
+        if (!vid.muted) {
+          vid.volume = 1.0;
+          const pr = vid.play();
+          if (pr && pr.catch) pr.catch(() => {});
+          soundBtn.textContent = '🔊 SOUND ON';
+          soundBtn.classList.add('on');
+        } else {
+          soundBtn.textContent = '🔇 TAP FOR SOUND';
+          soundBtn.classList.remove('on');
+        }
+      } catch (err) {}
+    });
+
+    vid.addEventListener('ended', finishPromo);
+    vid.addEventListener('error', finishPromo);
+    // Graceful fallback if video stalls or is blocked offline
+    safetyTimer = setTimeout(finishPromo, 16500);
+    try {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { /* Autoplay blocked: user can tap SOUND or SKIP INTRO */ });
+      }
+    } catch (e) {}
+  })();
+</script>
+</body>
 </html>
