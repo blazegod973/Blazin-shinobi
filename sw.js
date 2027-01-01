@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blazin-shinobis-v29-pwa-1';
+const CACHE_NAME = 'blazin-shinobis-v45-pwa-1';
 const ASSETS = [
   './',
   './index.html',

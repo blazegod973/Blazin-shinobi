@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>BLAZIN SHINOBIS — Great Ninja War v21 (Arcade Visuals · Expressions · Parry · Online P2P)</title>
+<title>BLAZIN SHINOBIS — Great Ninja War v45 (Arcade Visuals · Expressions · Parry · Online P2P)</title>
 <style>
   :root {
     --cyan: #38f0ff;
@@ -1543,11 +1543,11 @@
   /* Track Toast Pill */
   #trackToast {
     position: fixed;
-    top: max(70px, calc(env(safe-area-inset-top) + 66px));
+    top: max(6px, calc(env(safe-area-inset-top) + 4px));
     left: 50%;
-    transform: translateX(-50%) translateY(-60px);
-    z-index: 80;
-    padding: 6px 14px;
+    transform: translateX(-50%) translateY(-48px);
+    z-index: 95;
+    padding: 4px 12px;
     border-radius: 999px;
     background: rgba(6,12,26,0.9);
     border: 1px solid rgba(56,240,255,0.55);
@@ -3949,7 +3949,7 @@
 
   <!-- Main Menu -->
   <div id="mainMenu" class="screen-overlay hidden">
-    <div class="menu-logo-kicker">GREAT NINJA WAR · V35 · 336-FRAME · 100% JAPANESE VOICE</div>
+    <div class="menu-logo-kicker">GREAT NINJA WAR · V45 · 336-FRAME · 24-BEAT ULT · 100% JAPANESE VOICE</div>
     <h1 class="menu-logo">BLAZIN<span>SHINOBIS</span></h1>
     <div class="menu-btn-stack">
       <button id="menuFightBtn" class="menu-btn primary" type="button">FIGHT!</button>
@@ -4330,7 +4330,7 @@
   window.addEventListener('pagehide', () => { if (window.__blazinAppPause) window.__blazinAppPause(); });
   window.addEventListener('beforeunload', () => { if (window.__blazinAppPause) window.__blazinAppPause(); });
   window.addEventListener('freeze', () => { if (window.__blazinAppPause) window.__blazinAppPause(); });
-  window.addEventListener('blur', () => { if (document.hidden && window.__blazinAppPause) window.__blazinAppPause(); });
+  window.addEventListener('blur', () => { input.down = false; input.up = false; input.left = false; input.right = false; input.joyActive = false; input.joyX = 0; input.joyY = 0; if (document.hidden && window.__blazinAppPause) window.__blazinAppPause(); });
   resize();
 
   const SW = 1280, SH = 720;
@@ -6465,16 +6465,18 @@
       if (st === 'dash' || st === 'sprint') return 11;     // (11) Forward blur dash
       if (st === 'hitstun' || (f && f.hitRecoilTimer > 0)) return 7; // (7) Hurt recoil
       if (st === 'attack') {
-        if (mk.includes('crouch_l') || mk.includes('crouch_h')) return 9; // (9) Low crouched attack pose
+        if (mk.includes('crouch_h')) return 9;             // (9) Low sweep (ONLY when holding Down!)
+        if (mk.includes('crouch_l')) return 9;             // (9) Low poke (ONLY when holding Down!)
         if (mk.includes('heavy_charged')) return 14;       // (14) Full-power aura strike
         if (mk.includes('throw')) return 17;               // (17) Grapple throw release
         if (mk.includes('grab') || mk.includes('grapple')) return 16; // (16) Grapple grab
         if (inAir) return 13;                              // (13) Diving air kick / slam punch
         if (mk.includes('special') || mk.includes('super') || mk.includes('rasen') || mk.includes('clone') || mk.includes('cyclone') || mk.includes('push')) return 14; // (14) Signature aura / dragon uppercut
-        if (mk.includes('l4')) return 20;                   // (20) Combo Finisher: spinning double backfist / drive strike
-        if (mk.includes('h2')) return 17;                   // (17) Alternating Heavy 2: heavy release drive
-        if (mk.includes('l3') || mk.includes('launch') || mk.includes('knee')) return 19; // (19) Hit 3: rising knee / uppercut linker
-        if (mk.includes('heavy')) return 5;                // (5) Heavy 1 strike
+        if (mk.includes('l4')) return 20;                  // (20) Combo Finisher: spinning double backfist / drive strike
+        if (mk.includes('h2')) return 6;                   // (6) Alternating Heavy 2: high kick / rising strike (restores unused slot b=6!)
+        if (mk.includes('launch')) return 6;               // (6) Up + Attack Air Launcher (uses b=6!)
+        if (mk.includes('l3') || mk.includes('knee')) return 19; // (19) Hit 3: rising knee / uppercut linker
+        if (mk.includes('heavy')) return 5;                // (5) Heavy 1 strike (power punch)
         if (mk.includes('l2') || mk.includes('cross')) return 18; // (18) Hit 2: cross hook / body flurry
         return 4;                                          // (4) Hit 1: lead snap jab
       }
@@ -6490,17 +6492,21 @@
       if (st === 'dash' || st === 'sprint') return 11;     // (11) Forward blur dash
       if (st === 'hitstun' || st === 'knockdown' || (f && f.hitRecoilTimer > 0)) return 7; // (7) Hurt recoil
       if (st === 'attack') {
+        // v45 fix: Per-fighter non-sweep pose mapping & restore unused slot b=6!
+        // In tori.webp, b=4 is a low sweeping kick; in milo.webp, b=5 is a low sweeping kick!
+        if (mk.includes('crouch_h')) return (fid === 'tori') ? 4 : ((fid === 'milo') ? 5 : 9); // Low sweep ONLY on Down+Heavy
+        if (mk.includes('crouch_l')) return 9;             // Low poke ONLY on Down+Light
         if (inAir) return 13;                              // (13) Air attack
         if (mk.includes('special') || mk.includes('super') || mk.includes('rasen') || mk.includes('clone') || mk.includes('cyclone') || mk.includes('push')) return 14; // (14) Special finisher
-        if (mk.includes('crouch_l') || mk.includes('crouch_h')) return 9; // (9) Low crouched attack
         if (mk.includes('heavy_charged')) return 14;       // (14) Full-power charged strike
-        if (mk.includes('grab') || mk.includes('throw')) return 5;
+        if (mk.includes('grab') || mk.includes('throw')) return (fid === 'milo') ? 4 : 5;
         if (mk.includes('l4')) return 14;                  // (14) Combo Finisher: aura drive strike
-        if (mk.includes('h2')) return 13;                  // (13) Alternating Heavy 2: angled power strike
-        if (mk.includes('l3') || mk.includes('launch') || mk.includes('knee')) return 13; // (13) Hit 3: rising diagonal strike
-        if (mk.includes('heavy')) return 5;                // (5) Heavy 1 strike
-        if (mk.includes('l2') || mk.includes('cross')) return 5; // (5) Hit 2: cross hook / heavy body
-        return 4;                                          // (4) Hit 1: lead snap jab
+        if (mk.includes('h2')) return 6;                   // (6) Alternating Heavy 2: high strike (restores unused b=6!)
+        if (mk.includes('launch')) return 6;               // (6) Up + Attack Air Launcher (restores unused b=6!)
+        if (mk.includes('l3') || mk.includes('knee')) return (fid === 'tori') ? 13 : 6; // (6)/(13) Hit 3 linker
+        if (mk.includes('heavy')) return (fid === 'milo') ? 14 : 6; // Heavy 1: NEVER Milo's low sweep b=5!
+        if (mk.includes('l2') || mk.includes('cross')) return (fid === 'milo') ? 6 : 5; // Cross: distinct from jab & sweep!
+        return (fid === 'tori') ? 5 : 4;                   // Jab: Tori uses side strike b=5 (NOT low sweep b=4!)
       }
       if (inAir) return 12;                                // (12) Rising jump
       if (isCrouching || st === 'crouch') return 9;        // (9) Deep crouch / holding down
@@ -7538,7 +7544,7 @@
   function finishKOSequence() {
     if (!koSeq) return;
     const kazeWon = koSeq.winnerIsKaze;
-    koSeq = null;
+    koSeq = null; ultSeq = null;
     superSkipBtn.classList.add('hidden');
     superSkipBtn.textContent = 'SKIP SUPER ▸';
     camZoomTarget = 1.0; camZoom = 1.0;
@@ -7811,7 +7817,11 @@
   }
 
   function isHoldingDownInput() {
-    return !!(input.down || (input.joyActive && input.joyY > 0.36));
+    // v45 fix: Match strict crouch threshold (0.62) and require clear downward dominance
+    // so slight thumb drift during neutral/forward/back attacks NEVER triggers a low sweep!
+    if (input.down) return true;
+    if (input.joyActive && input.joyY > 0.62 && Math.abs(input.joyY) > Math.abs(input.joyX) * 1.15) return true;
+    return false;
   }
   // === v41 Hold-to-Charge Heavy State ===
   let heavyHoldActive = false;
@@ -7891,6 +7901,9 @@
     startAttack(kaze, 'kaze_heavy_charged');
     window.__lastChargedHeavy = true;
     spawnFloat(kaze.x, kaze.y - 216, 'POWER STRIKE!', '#fde047', 22);
+    ovfxPlay('explosion.landmine', { x: kaze.x + kaze.facing * 95, y: FLOOR_Y, element: 'fire', seed: 1, scale: 0.82, groundSquash: 0.45 });
+    triggerV43SakugaBurst(kaze.x + kaze.facing * 95, kaze.y - 104, '#fde047');
+    ovfxPlay('fire.amber-spark-drops', { x: kaze.x + kaze.facing * 95, y: kaze.y - 95, element: 'fire', seed: 1, scale: 0.85, groundSquash: 0.45 });
     try { showJutsuDirBadge('⚡ POWER STRIKE · GUARD-CRUSH', '#fde047'); } catch (e) {}
     try { triggerSakugaImpact(kaze.x + kaze.facing * 92, kaze.y - 110, '#fde047', 0.052, false); } catch (e) {}
     try { triggerSpeedLines(kaze.x + kaze.facing * 90, kaze.y - 110, '#fde047', 0.24, 1.15); } catch (e) {}
@@ -8179,6 +8192,7 @@
         attacker.hitRecoilTimer = 0.34; attacker.hitRecoilDur = 0.34; attacker.hitRecoilDir = -attacker.facing; attacker.hitRecoilHeavy = true;
         attacker.impactFlashTimer = 0.11;
         shockwaves.push({ x: hx, y: hy, r: 16, maxR: 220, color: '#38f0ff', life: 0.40, maxLife: 0.40 });
+        ovfxPlay('impact.hit-spark', { x: hx, y: hy, element: 'holy', variant: 'critical', dirX: -attacker.facing, groundSquash: 0.45 });
         // Crisp white/cyan starburst on Perfect Parry
         spawnSparks(hx, hy, '#ffffff', 16, 460, true, -attacker.facing);
         spawnSparks(hx, hy, '#38f0ff', 22, 420, true, -attacker.facing);
@@ -8206,6 +8220,7 @@
       triggerSquash(defender, 1.10, 0.91, 0.15);
       // Cool blue-white sparks + chip ring on blocked hit
       shockwaves.push({ x: hx, y: hy, r: 8, maxR: isSpecialHit ? 120 : 76, color: '#bfe9ff', life: 0.22, maxLife: 0.22 });
+      ovfxPlay('impact.hit-spark', { x: hx, y: hy, element: 'holy', variant: 'chip', dirX: attacker.facing, groundSquash: 0.45 });
       spawnSparks(hx, hy, '#bfe9ff', isSpecialHit ? 18 : 12, 290, isSpecialHit, attacker.facing);
       spawnFloat(defender.x, defender.y - 178, isSpecialHit ? `GUARD! -${chip}` : (chip > 0 ? `BLOCK -${chip}` : 'BLOCKED'), '#7df9ff', isSpecialHit ? 20 : 17);
       const _isHeavyBlk = (rawDmg >= 14 || opts.isLauncher || opts.isAirSlam || isSpecialHit);
@@ -8290,6 +8305,9 @@
     }
     // Crisp radial impact shockwave on every connected hit!
     shockwaves.push({ x: hx, y: hy, r: heavy ? 18 : 10, maxR: heavy ? 165 : 95, color: isPunish ? '#67f6ff' : spCol, life: heavy ? 0.32 : 0.22, maxLife: heavy ? 0.32 : 0.22 });
+    ovfxPlay('impact.hit-spark', { x: hx, y: hy, element: 'holy', variant: (isPunish || opts.perfect) ? 'critical' : (heavy ? 'heavy' : 'normal'), dirX: attacker.facing, groundSquash: 0.45 });
+    if (heavy || isSpecialHit || attacker.moveKey === 'kaze_heavy_charged') { ovfxPlay('fire.amber-spark-drops', { x: hx, y: hy, element: 'fire', seed: 1, scale: heavy ? 0.9 : 0.7, groundSquash: 0.45 }); }
+    if (attacker.moveKey === 'kaze_heavy_charged' || opts.isSpecial) { ovfxPlay('explosion.landmine', { x: defender.x, y: FLOOR_Y, element: 'fire', seed: 1, scale: 0.85, groundSquash: 0.45 }); }
     if (attacker.hero && attacker.hero.cls === 'STRONG' && heavy) {
       // Golden shockwave dust burst for STRONG style heavy impacts!
       shockwaves.push({ x: hx, y: hy, r: 16, maxR: 155, color: '#ffd166', life: 0.34, maxLife: 0.34 });
@@ -8354,6 +8372,8 @@
     const loser  = kazeWon ? ren  : kaze;
     const fin = getKOFinisherInfo(winner.hero.id);
     try { playFighterVoice(kaze.hp > 0 ? kaze : ren, 'win', true); } catch(e) {}
+    try { triggerV43SakugaBurst((loser && loser.x) ? loser.x : SW * 0.5, FLOOR_Y - 110, '#ff2e63'); } catch (e) {}
+    try { ovfxPlay('explosion.landmine', { x: (loser && loser.x) ? loser.x : SW * 0.5, y: FLOOR_Y, element: 'fire', seed: 1, scale: 1.15, groundSquash: 0.45 }); ovfxPlay('fire.amber-spark-drops', { x: (loser && loser.x) ? loser.x : SW * 0.5, y: FLOOR_Y - 80, element: 'fire', seed: 1, scale: 1.05, groundSquash: 0.45 }); } catch (e) {}
     koSeq = {
       winner, loser, winnerIsKaze: kazeWon,
       t: 0, dur: 1.45, type: fin.type, title: fin.title,
@@ -8496,7 +8516,7 @@
 
   function getHeldRelDir() {
     const rawX = (input.right ? 1 : 0) - (input.left ? 1 : 0) + (input.joyActive ? (input.joyX > 0.34 ? 1 : (input.joyX < -0.34 ? -1 : 0)) : 0);
-    const rawY = (input.down ? 1 : 0) - (input.up ? 1 : 0) + (input.joyActive ? (input.joyY > 0.36 ? 1 : (input.joyY < -0.36 ? -1 : 0)) : 0);
+    const rawY = (input.down ? 1 : (input.up ? -1 : (input.joyActive ? ((input.joyY > 0.62 && Math.abs(input.joyY) > Math.abs(input.joyX) * 1.15) ? 1 : (input.joyY < -0.40 ? -1 : 0)) : 0)));
     const fx = (kaze && kaze.facing) ? kaze.facing : 1;
     const relX = rawX * fx; // +1 = forward, -1 = back
     return { relX, rawY, rawX };
@@ -8664,12 +8684,12 @@
     try { sfx.perfectSeal(); } catch (e) {}
     sealFlashColor = '#fde047';
     sealFlashTimer = 0.42;
-    startSuperCutIn(kaze, ren, ultMove.type, true, () => executeSpecial(ultMove.type, true));
+    startUltSeq(kaze, ren, ultMove.name || 'ULTIMATE');
     updateHUD();
     return true;
   }
   window.__debugTriggerJutsu = (v = null) => triggerJutsu(v, false);
-  window.__debugTriggerUltimate = () => triggerUltimate();
+  window.__debugTriggerUltimate = (force) => { if (force && kaze) kaze.chakra = 100; return triggerUltimate(); };
   window.__debugTriggerDash = () => triggerDash();
 
   // === v14: Signature Elemental Projectile Specifications for All 12 Fighters ===
@@ -8788,7 +8808,7 @@
     }
     const diagJump = mag > 0.35 && ny < -0.34;
     input.up = diagJump;
-    input.down = ny > 0.56;
+    input.down = ny > 0.62 && Math.abs(ny) > Math.abs(nx) * 1.15;
     // Never let jump eat or zero out horizontal movement!
     input.left = nx < -0.20;
     input.right = nx > 0.20;
@@ -9463,7 +9483,10 @@
         kaze.state = 'walk';
         triggerSquash(kaze, 0.82, 1.20, 0.18);
         let jumpDir = 0;
-        if (Math.abs(input.joyX) >= 0.20) jumpDir = input.joyX > 0 ? 1 : -1;
+        const _jMag = Math.hypot(input.joyX || 0, input.joyY || 0);
+        const _jDead = 0.20;
+        const _jNormX = _jMag > _jDead ? ((input.joyX / _jMag) * Math.min(1, (_jMag - _jDead) / (1 - _jDead))) : 0;
+        if (Math.abs(_jNormX) >= 0.18) jumpDir = _jNormX > 0 ? 1 : -1;
         else if (input.right && !input.left) jumpDir = 1;
         else if (input.left && !input.right) jumpDir = -1;
         else if (hasDiagBuf) jumpDir = diagJumpBufferDir;
@@ -10949,6 +10972,8 @@
         }
       }
 
+      drawUltSeqOverlay(ctx);
+      ovfxDraw(ctx, 0, false);
       if (sealFlashTimer > 0) {
         ctx.fillStyle = sealFlashColor; ctx.globalAlpha = sealFlashTimer * 0.4;
         ctx.fillRect(0, 0, SW, SH); ctx.globalAlpha = 1;
@@ -11055,16 +11080,575 @@
   window.__stepFrames = (n=1) => { for (let i = 0; i < n; i++) step(1/60); render(); return { state: kaze.state, move: kaze.moveKey, variant: kaze.activeVariant ? kaze.activeVariant.id : null }; };
 
   let lastTs = 0;
+
+  // =========================================================================
+
+  // === v43 OPM S1 Sakuga Impact Frame (WCAG-safe <= 3/s, strict <= 0.055s flash!) ===
+  let _v43LastSakugaAtMs = 0;
+  function triggerV43SakugaBurst(cx, cy, accentCol) {
+    const now = performance.now();
+    if (now - _v43LastSakugaAtMs < 360) return; // WCAG 2.3.1 safe flash cap
+    _v43LastSakugaAtMs = now;
+    try { triggerSakugaImpact(cx, cy, accentCol || '#ff2e63', 0.048, true); } catch (e) {}
+    try { triggerSpeedLines(cx, cy, '#ffffff', 0.16, 1.0); } catch (e) {}
+    addTrauma(0.68, 1, 0.45);
+  }
+
+
+  // =========================================================================
+  // === v44 24-BEAT MULTI-STAGE CINEMATIC ULTIMATE ENGINE (ALL 12 FIGHTERS) ===
+  // Stage 1 (0.00-0.45s, beats 1-5):   Letterbox + Zoom-in + Charge aura + ghost trails
+  // Stage 2 (0.45-1.35s, beats 6-15):  Dash flurry barrage (10 rapid hits + full strip cycling + smears + neon/holy hit-sparks)
+  // Stage 3 (1.35-1.55s, beats 16-18): Peak OPM S1 sakuga B&W impact cut (<= 0.048s flash, radial ink lines)
+  // Stage 4 (1.55-2.15s, beats 19-24): Massive explosion.landmine + fire.amber-spark-drops + trauma^2 + knockback/KO!
+  // =========================================================================
+  const _v44CameoMechImg = new Image();
+  _v44CameoMechImg.src = 'sprites/cameo_mech.webp';
+  const _v44CameoNinjaImg = new Image();
+  _v44CameoNinjaImg.src = 'sprites/ambush_ninja.webp';
+
+  let ultSeq = null;
+
+  function startUltSeq(attacker, defender, moveName) {
+    if (!attacker || !defender) return;
+    const aura = (attacker.hero && attacker.hero.aura) ? attacker.hero.aura : '#fde047';
+    const strip = (typeof FIGHTER_STRIPS !== 'undefined' && FIGHTER_STRIPS[attacker.hero.id]) ? FIGHTER_STRIPS[attacker.hero.id] : null;
+    const totalCols = (strip && strip.naturalWidth > 0) ? Math.max(1, Math.floor(strip.naturalWidth / STRIP_CELL_W)) : 16;
+    const startX = attacker.x;
+    const dir = defender.x >= attacker.x ? 1 : -1;
+    attacker.facing = dir;
+    defender.facing = -dir;
+    ultSeq = {
+      attacker, defender,
+      moveName: moveName || 'ULTIMATE',
+      aura,
+      totalCols,
+      t: 0,
+      dur: 2.15,
+      beat: 0,
+      lastHitBeat: -1,
+      sakugaDone: false,
+      climaxDone: false,
+      startX,
+      origDefX: defender.x,
+      dir,
+      ghosts: [],
+      smears: [],
+      frameHistory: []
+    };
+    try { playFighterVoice(attacker, 'super', true); } catch (e) {}
+    try { duckBGM(0.32, 2200); } catch (e) {}
+    try { sfx.perfectSeal(); } catch (e) {}
+    try { triggerSpeedLines(attacker.x, attacker.y - 105, aura, 0.45, 0.95); } catch (e) {}
+    addTrauma(0.35, dir, 0.25);
+  }
+
+  function updateUltSeq(dt) {
+    if (!ultSeq) return;
+    const u = ultSeq;
+    const a = u.attacker, d = u.defender;
+    u.t += dt;
+    const beat = Math.min(24, Math.floor((u.t / u.dur) * 24) + 1);
+    u.beat = beat;
+
+    // Fade old ghost trails & ink smears
+    for (let i = u.ghosts.length - 1; i >= 0; i--) {
+      u.ghosts[i].life -= dt;
+      if (u.ghosts[i].life <= 0) u.ghosts.splice(i, 1);
+    }
+    for (let i = u.smears.length - 1; i >= 0; i--) {
+      u.smears[i].life -= dt;
+      if (u.smears[i].life <= 0) u.smears.splice(i, 1);
+    }
+
+    // Cycle through ALL unique frames across the fighter's sprite strip (16/32/48!)
+    const fIdx = Math.floor((u.t * 14) % u.totalCols);
+    if (u.frameHistory[u.frameHistory.length - 1] !== fIdx) u.frameHistory.push(fIdx);
+
+    if (u.t < 0.45) {
+      // Stage 1: Startup / Cut-in / Power-Up
+      camZoomTarget = 1.20;
+      a.state = 'attack';
+      if (Math.random() < 0.45) {
+        u.ghosts.push({ x: a.x, y: a.y, fIdx, facing: a.facing, col: u.aura, life: 0.26, maxLife: 0.26, scale: 1.0 + (0.45 - u.t) * 0.22 });
+      }
+    } else if (u.t < 1.35) {
+      // Stage 2: Rapid Dash Flurry Barrage (beats 6-15)
+      const bp = (u.t - 0.45) / 0.90;
+      const rushX = d.x - u.dir * (105 - Math.sin(bp * Math.PI * 6) * 58);
+      a.x = Math.max(90, Math.min(SW - 90, rushX));
+      a.y = FLOOR_Y - Math.abs(Math.sin(bp * Math.PI * 5)) * 42;
+      a.state = 'attack';
+      camZoomTarget = 1.14 + Math.sin(bp * Math.PI * 10) * 0.04;
+
+      if (u.ghosts.length < 7) {
+        u.ghosts.push({ x: a.x - u.dir * (14 + (beat % 3) * 18), y: a.y, fIdx, facing: a.facing, col: u.aura, life: 0.24, maxLife: 0.24, scale: 1.04 });
+      }
+      if (beat > u.lastHitBeat && beat <= 15) {
+        u.lastHitBeat = beat;
+        const hx = d.x + ((beat % 3) - 1) * 38;
+        const hy = d.y - 72 - ((beat * 29) % 78);
+        const variant = (beat % 4 === 0) ? 'critical' : ((beat % 2 === 0) ? 'heavy' : 'normal');
+        ovfxPlay('impact.hit-spark', { x: hx, y: hy, element: 'holy', variant, dirX: (beat % 2 === 0 ? u.dir : -u.dir), groundSquash: 0.45, scale: variant === 'critical' ? 1.18 : 0.92 });
+        u.smears.push({ x: hx, y: hy, ang: ((beat * 47) % 180) * Math.PI / 180, r: 95 + (beat % 3) * 28, col: (beat % 2 === 0) ? '#ffffff' : u.aura, life: 0.14, maxLife: 0.14 });
+        d.state = 'hitstun';
+        d.impactFlashTimer = 0.07;
+        d.hitRecoilTimer = 0.12;
+        d.hitRecoilDur = 0.12;
+        d.hitRecoilDir = u.dir;
+        triggerSquash(d, 1.18, 0.84, 0.10);
+        addTrauma(0.24, u.dir, 0.2);
+        try { sfx.hitLight(); } catch (e) {}
+      }
+    } else if (u.t < 1.55) {
+      // Stage 3: Peak OPM S1 Sakuga Impact Cut (beats 16-18)
+      a.x = Math.max(90, Math.min(SW - 90, d.x - u.dir * 86));
+      a.y = FLOOR_Y;
+      camZoomTarget = 1.24;
+      if (!u.sakugaDone) {
+        u.sakugaDone = true;
+        try { triggerV43SakugaBurst((a.x + d.x) * 0.5, d.y - 108, u.aura); } catch (e) {}
+        triggerHitstop(48); // Strict <= 0.08s cap!
+      }
+    } else {
+      // Stage 4: Climax Detonation & Aftermath (beats 19-24)
+      a.y = FLOOR_Y;
+      camZoomTarget = 1.0 + Math.max(0, (1 - (u.t - 1.55) / 0.60)) * 0.12;
+      if (!u.climaxDone) {
+        u.climaxDone = true;
+        const cx = d.x, cy = FLOOR_Y;
+        ovfxPlay('explosion.landmine', { x: cx, y: cy, element: 'fire', seed: 1, scale: 1.32, groundSquash: 0.45 });
+        ovfxPlay('fire.amber-spark-drops', { x: cx, y: cy - 70, element: 'fire', seed: 1, scale: 1.25, count: 24, groundSquash: 0.45 });
+        ovfxPlay('impact.hit-spark', { x: cx, y: cy - 100, element: 'holy', variant: 'critical', scale: 1.45, groundSquash: 0.45 });
+        addTrauma(0.92, u.dir, 0.72);
+        try { sfx.hitHeavy(); } catch (e) {}
+        // Single crisp Ultimate finisher chunk (no per-hit floating spam!)
+        const ultDmg = 62;
+        d.hp = Math.max(0, d.hp - ultDmg);
+        d.vx = u.dir * 520;
+        d.vy = -340;
+        d.state = 'knockdown';
+        d.invulnTimer = 1.0; // Full 1.0s wakeup invuln preserved!
+        spawnFloat(d.x, d.y - 205, 'ULTIMATE FINISH!', '#fde047', 25);
+        if (d.hp <= 0) {
+          try { endRound(a.isKaze); } catch (e) {}
+        }
+      }
+    }
+
+    if (u.t >= u.dur) {
+      a.state = 'idle';
+      a.y = FLOOR_Y;
+      camZoomTarget = 1.0;
+      ultSeq = null;
+    }
+  }
+
+  function drawUltSeqOverlay(targetCtx) {
+    if (!ultSeq) return;
+    const u = ultSeq;
+    const p = Math.min(1, u.t / u.dur);
+    const barAlpha = p < 0.85 ? Math.min(1, u.t / 0.14) : (1 - (p - 0.85) / 0.15);
+
+    // Dark dramatic anime arena dim (subtle so fighters & OpenVFX pop!)
+    targetCtx.save();
+    targetCtx.fillStyle = `rgba(4,6,14,${(0.46 * barAlpha).toFixed(3)})`;
+    targetCtx.fillRect(0, 0, SW, SH);
+
+    // Sweeping afterimage ghost-trail clones across full fighter strip
+    const strip = (typeof FIGHTER_STRIPS !== 'undefined' && FIGHTER_STRIPS[u.attacker.hero.id]) ? FIGHTER_STRIPS[u.attacker.hero.id] : null;
+    if (strip && strip.complete && strip.naturalWidth > 0) {
+      for (const g of u.ghosts) {
+        const ga = Math.max(0, g.life / g.maxLife) * 0.52;
+        targetCtx.save();
+        targetCtx.globalAlpha = ga;
+        drawSpriteFrame(strip, g.fIdx, g.x, g.y, 232 * g.scale, g.facing, 0, 1, 1, ga);
+        targetCtx.restore();
+      }
+    }
+
+    // Cameo shadow-assist flash during Stage 2 barrage (beats 8-14)
+    if (u.beat >= 8 && u.beat <= 14) {
+      const cImg = (u.beat % 2 === 0) ? _v44CameoNinjaImg : _v44CameoMechImg;
+      if (cImg && cImg.complete && cImg.naturalWidth > 0) {
+        const cx = u.defender.x + u.dir * (120 - (u.beat - 8) * 18);
+        targetCtx.save();
+        targetCtx.globalAlpha = 0.34;
+        targetCtx.translate(cx, FLOOR_Y);
+        targetCtx.scale(-u.dir, 1);
+        targetCtx.drawImage(cImg, -108, -220, 216, 216);
+        targetCtx.restore();
+      }
+    }
+
+    // Brush-ink motion smears!
+    for (const sm of u.smears) {
+      const sa = Math.max(0, sm.life / sm.maxLife);
+      targetCtx.save();
+      targetCtx.translate(sm.x, sm.y);
+      targetCtx.rotate(sm.ang);
+      targetCtx.globalAlpha = sa * 0.92;
+      targetCtx.strokeStyle = sm.col;
+      targetCtx.lineWidth = 10 * sa;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, sm.r, -0.75, 0.75);
+      targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    // Active high-contrast attacker pose cycled rapidly across all strip frames!
+    if (strip && strip.complete && strip.naturalWidth > 0) {
+      const curIdx = Math.floor((u.t * 14) % u.totalCols);
+      drawSpriteFrame(strip, curIdx, u.attacker.x, u.attacker.y, 240, u.attacker.facing, 0, 1.04, 1.04, 1);
+    }
+
+    // Anime cinematic letterbox bars + beat counter badge
+    const barH = Math.round(52 * barAlpha);
+    targetCtx.fillStyle = '#04060d';
+    targetCtx.fillRect(0, 0, SW, barH);
+    targetCtx.fillRect(0, SH - barH, SW, barH);
+    targetCtx.font = '900 22px sans-serif';
+    targetCtx.textAlign = 'center';
+    targetCtx.fillStyle = u.aura;
+    targetCtx.fillText(`${u.attacker.hero.name} · ${u.moveName.toUpperCase()}`, SW * 0.5, 34);
+    targetCtx.restore();
+  }
+
+  window.__ultDebug = () => ultSeq ? { beat: ultSeq.beat, t: +ultSeq.t.toFixed(2), totalCols: ultSeq.totalCols, uniqueFramesShown: ultSeq.frameHistory.length, ghosts: ultSeq.ghosts.length, smears: ultSeq.smears.length } : null;
+
+  // === v42 OpenVFX Canvas Engine (Zero external imports, shared RAF loop) ===
+  // Effects: impact.hit-spark (neon+holy), explosion.landmine (neon+fire),
+  //          fire.amber-spark-drops (neon+fire, seed: 1)
+  // =========================================================================
+  const OVFX_GROUND_SQUASH = 0.45;
+  const OVFX_THEMES = {
+    neon: {
+      holy: { core: '#fffdf2', mid: '#ffdd77', outer: '#38f0ff', ring: '#fff0a6', ember: '#ffe58f', light: 'rgba(255,221,119,0.52)' },
+      fire: { core: '#fff7d6', mid: '#ff881a', outer: '#ff2e63', ring: '#ffaa33', ember: '#ff6b1a', smoke: '#1e1030', scorch: '#0d0718', light: 'rgba(255,136,26,0.55)' },
+      chip: { core: '#ffffff', mid: '#a5f3fc', outer: '#38bdf8', ring: '#bae6fd', ember: '#67e8f9', light: 'rgba(125,211,252,0.42)' }
+    }
+  };
+  let _ovfxList = [];
+  let _ovfxSeedSeq = 1;
+  let _ovfxCounts = { 'impact.hit-spark': 0, 'explosion.landmine': 0, 'fire.amber-spark-drops': 0 };
+
+  function ovfxRng(seed) {
+    let s = (seed >>> 0) || 1;
+    return () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function getOvfxUnit() {
+    const cw = (canvas && canvas.clientWidth) ? canvas.clientWidth : (VW || 844);
+    const ch = (canvas && canvas.clientHeight) ? canvas.clientHeight : (VH || 390);
+    return Math.max(48, Math.min(130, Math.min(cw, ch) * 0.309));
+  }
+  function ovfxPlay(id, opts) {
+    opts = opts || {};
+    const seed = (opts.seed != null) ? (opts.seed >>> 0) : (_ovfxSeedSeq++);
+    const rng = ovfxRng(seed);
+    const unit = opts.unit || getOvfxUnit();
+    const pal = (opts.element === 'fire') ? OVFX_THEMES.neon.fire : (opts.variant === 'chip' ? OVFX_THEMES.neon.chip : OVFX_THEMES.neon.holy);
+    const dir = (opts.rotation != null) ? opts.rotation : ((opts.dirX != null && opts.dirX < 0) ? Math.PI : 0);
+    const scale = opts.scale || 1;
+
+    if (_ovfxList.length >= 28) _ovfxList.shift();
+    if (_ovfxCounts[id] != null) _ovfxCounts[id]++;
+
+    if (id === 'impact.hit-spark') {
+      const v = opts.variant || 'normal';
+      const numSparks = v === 'critical' ? 24 : (v === 'heavy' ? 20 : (v === 'chip' ? 12 : 14));
+      const spread = v === 'critical' ? 6.28 : (v === 'chip' ? 1.15 : 1.9);
+      const speedTop = (v === 'heavy' ? 15.5 : (v === 'critical' ? 17 : 12.2)) * unit * 0.36;
+      const spikes = v === 'critical' ? 10 : (v === 'heavy' ? 9 : 7);
+      const numEmbers = v === 'chip' ? 0 : (v === 'heavy' ? 8 : 5);
+      const sparks = [];
+      for (let i = 0; i < numSparks; i++) {
+        const a = dir + (rng() - 0.5) * spread;
+        const spd = speedTop * (0.42 + rng() * 0.62);
+        sparks.push({ a, spd, len: (0.72 + rng() * 0.95) * (v === 'heavy' ? 1.25 : 1.0), w: 1.8 + rng() * 2.1, life: 0.22 + rng() * 0.24 });
+      }
+      const embers = [];
+      for (let i = 0; i < numEmbers; i++) {
+        const a = dir + (rng() - 0.5) * 3.8;
+        embers.push({ a, spd: speedTop * (0.14 + rng() * 0.22), sz: 2.2 + rng() * 2.4, life: 0.34 + rng() * 0.16 });
+      }
+      _ovfxList.push({
+        id, x: opts.x || 0, y: opts.y || 0, t: 0, dur: 0.50, unit: unit * scale,
+        groundSquash: opts.groundSquash != null ? opts.groundSquash : OVFX_GROUND_SQUASH,
+        pal, spikes, dir, rot: rng() * Math.PI * 2, hasRing: v !== 'chip',
+        burstR: (v === 'heavy' ? 1.18 : (v === 'critical' ? 1.32 : (v === 'chip' ? 0.68 : 0.92))) * unit * 0.42 * scale,
+        ringR: (v === 'heavy' ? 1.65 : (v === 'critical' ? 1.88 : 1.28)) * unit * 0.50 * scale,
+        sparks, embers, advSpace: !!opts.advSpace
+      });
+    } else if (id === 'explosion.landmine') {
+      const debris = [];
+      for (let i = 0; i < 22; i++) {
+        const ang = -Math.PI * 0.5 + (rng() - 0.5) * 1.18;
+        const spd = (190 + rng() * 340) * scale;
+        debris.push({ vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, x: (rng() - 0.5) * 28, y: 0, sz: (4 + rng() * 6.5) * scale, rot: rng() * 6.28, vr: (rng() - 0.5) * 14, hot: rng() < 0.45 });
+      }
+      const smoke = [];
+      for (let i = 0; i < 16; i++) {
+        smoke.push({ ox: (rng() - 0.5) * 58 * scale, rise: (110 + rng() * 210) * scale, delay: rng() * 0.16, r: (22 + rng() * 30) * scale, hot: i < 8 });
+      }
+      _ovfxList.push({
+        id, x: opts.x || 0, y: opts.y || 0, t: 0, dur: 1.25, unit: unit * scale,
+        groundSquash: opts.groundSquash != null ? opts.groundSquash : OVFX_GROUND_SQUASH,
+        pal, scorchR: 1.05 * unit * 0.65 * scale, colH: 3.1 * unit * 0.55 * scale,
+        debris, smoke, advSpace: !!opts.advSpace
+      });
+    } else if (id === 'fire.amber-spark-drops') {
+      const count = opts.count || 16;
+      const drops = [];
+      const spread = 0.78;
+      for (let i = 0; i < count; i++) {
+        const frac = i / Math.max(1, count - 1);
+        const cone = spread * (1 - frac * 0.48);
+        const a = -Math.PI * 0.5 + (rng() - 0.5) * cone * 2.1;
+        const spd = (240 + rng() * 260) * scale;
+        drops.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, delay: frac * 0.22, sz: (2.8 + rng() * 2.8) * scale, glint: rng() < 0.55 });
+      }
+      _ovfxList.push({
+        id, x: opts.x || 0, y: opts.y || 0, t: 0, dur: 1.32, unit: unit * scale,
+        groundSquash: opts.groundSquash != null ? opts.groundSquash : OVFX_GROUND_SQUASH,
+        pal, flareR: 0.85 * unit * 0.36 * scale, drops, advSpace: !!opts.advSpace
+      });
+    }
+  }
+  function ovfxUpdate(dt) {
+    if (_ovfxList.length === 0) return;
+    for (let i = _ovfxList.length - 1; i >= 0; i--) {
+      const fx = _ovfxList[i];
+      fx.t += dt;
+      if (fx.id === 'explosion.landmine') {
+        for (const d of fx.debris) {
+          d.vy += 880 * dt;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          d.rot += d.vr * dt;
+          if (d.y > 0) { d.y = 0; d.vy *= -0.32; d.vx *= 0.68; }
+        }
+      }
+      if (fx.t >= fx.dur) _ovfxList.splice(i, 1);
+    }
+  }
+  function ovfxDraw(targetCtx, camOffsetX, onlyAdv) {
+    if (_ovfxList.length === 0) return;
+    for (const fx of _ovfxList) {
+      if (!!fx.advSpace !== !!onlyAdv) continue;
+      const p = Math.min(1, fx.t / fx.dur);
+      const px = fx.x - (camOffsetX || 0);
+      const py = fx.y;
+      const pal = fx.pal;
+      const gs = fx.groundSquash;
+
+      targetCtx.save();
+      if (fx.id === 'impact.hit-spark') {
+        const bp = Math.min(1, fx.t / 0.16);
+        const fade = 1 - p;
+        // Light bloom
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'lighter';
+        const lg = targetCtx.createRadialGradient(px, py, 2, px, py, fx.burstR * 1.45);
+        lg.addColorStop(0, pal.core);
+        lg.addColorStop(0.35, pal.light);
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        targetCtx.globalAlpha = fade * 0.85;
+        targetCtx.fillStyle = lg;
+        targetCtx.beginPath(); targetCtx.arc(px, py, fx.burstR * 1.45, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.restore();
+
+        // Expanding shock ring (squashed cleanly by groundSquash!)
+        if (fx.hasRing && p < 0.72) {
+          const rp = p / 0.72;
+          targetCtx.save();
+          targetCtx.translate(px, py);
+          targetCtx.scale(1, Math.max(gs, 0.75));
+          targetCtx.strokeStyle = pal.ring;
+          targetCtx.globalAlpha = (1 - rp) * 0.9;
+          targetCtx.lineWidth = Math.max(1.2, (1 - rp) * 5.2);
+          targetCtx.beginPath(); targetCtx.arc(0, 0, fx.ringR * (0.25 + 0.82 * Math.sin(rp * Math.PI * 0.5)), 0, Math.PI * 2); targetCtx.stroke();
+          targetCtx.restore();
+        }
+        // Starburst shape
+        if (p < 0.45) {
+          const spAlpha = 1 - p / 0.45;
+          const rad = fx.burstR * (0.45 + 0.75 * Math.sin(bp * Math.PI * 0.5));
+          targetCtx.save();
+          targetCtx.translate(px, py);
+          targetCtx.rotate(fx.rot);
+          targetCtx.globalAlpha = spAlpha;
+          targetCtx.fillStyle = pal.core;
+          targetCtx.beginPath();
+          const pts = fx.spikes * 2;
+          for (let i = 0; i < pts; i++) {
+            const a = (i / pts) * Math.PI * 2;
+            const r = (i % 2 === 0) ? rad : rad * 0.28;
+            if (i === 0) targetCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else targetCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.strokeStyle = pal.outer;
+          targetCtx.lineWidth = 2.0;
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+        // Needle sparks
+        targetCtx.lineCap = 'round';
+        for (const s of fx.sparks) {
+          if (fx.t >= s.life) continue;
+          const sp = fx.t / s.life;
+          const ease = 1 - (1 - sp) * (1 - sp);
+          const dist = s.spd * ease * 0.48;
+          const tail = Math.max(0, dist - s.len * 22 * (1 - sp * 0.55));
+          const x1 = px + Math.cos(s.a) * dist, y1 = py + Math.sin(s.a) * dist;
+          const x0 = px + Math.cos(s.a) * tail, y0 = py + Math.sin(s.a) * tail;
+          targetCtx.globalAlpha = (1 - sp) * 0.96;
+          targetCtx.strokeStyle = sp < 0.35 ? pal.core : (sp < 0.72 ? pal.mid : pal.outer);
+          targetCtx.lineWidth = s.w * (1 - sp * 0.5);
+          targetCtx.beginPath(); targetCtx.moveTo(x0, y0); targetCtx.lineTo(x1, y1); targetCtx.stroke();
+        }
+        // Slow embers
+        for (const e of fx.embers) {
+          if (fx.t >= e.life) continue;
+          const ep = fx.t / e.life;
+          const d = e.spd * ep * 0.52;
+          targetCtx.globalAlpha = (1 - ep) * 0.9;
+          targetCtx.fillStyle = pal.ember;
+          targetCtx.beginPath(); targetCtx.arc(px + Math.cos(e.a) * d, py + Math.sin(e.a) * d + ep * ep * 18, e.sz * (1 - ep * 0.5), 0, Math.PI * 2); targetCtx.fill();
+        }
+      } else if (fx.id === 'explosion.landmine') {
+        const fade = 1 - p;
+        // Scorch disc on ground (groundSquash: 0.45)
+        targetCtx.save();
+        targetCtx.translate(px, py);
+        targetCtx.scale(1, gs);
+        targetCtx.globalAlpha = Math.min(1, p * 6) * fade * 0.85;
+        targetCtx.fillStyle = pal.scorch;
+        targetCtx.beginPath(); targetCtx.arc(0, 0, fx.scorchR * (0.65 + 0.35 * Math.min(1, p * 3)), 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.strokeStyle = pal.outer;
+        targetCtx.lineWidth = Math.max(1.5, fade * 5);
+        targetCtx.globalAlpha = fade * 0.75;
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        // Floor detonation flash
+        if (fx.t < 0.24) {
+          const fp = fx.t / 0.24;
+          targetCtx.save();
+          targetCtx.globalCompositeOperation = 'lighter';
+          targetCtx.globalAlpha = (1 - fp) * 0.92;
+          const fg = targetCtx.createRadialGradient(px, py - 12, 4, px, py - 12, fx.scorchR * 1.45);
+          fg.addColorStop(0, pal.core); fg.addColorStop(0.4, pal.mid); fg.addColorStop(1, 'rgba(0,0,0,0)');
+          targetCtx.fillStyle = fg;
+          targetCtx.beginPath(); targetCtx.arc(px, py - 12, fx.scorchR * 1.45, 0, Math.PI * 2); targetCtx.fill();
+          targetCtx.restore();
+        }
+        // Tall vertical smoke/fire column
+        for (const sm of fx.smoke) {
+          const st = fx.t - sm.delay;
+          if (st <= 0) continue;
+          const sp = Math.min(1, st / (fx.dur - sm.delay));
+          const sy = py - sm.rise * Math.sin(sp * Math.PI * 0.52);
+          const sr = sm.r * (0.55 + sp * 0.85);
+          targetCtx.globalAlpha = (1 - sp) * (sm.hot ? 0.78 : 0.62);
+          targetCtx.fillStyle = sm.hot ? (sp < 0.35 ? pal.core : (sp < 0.7 ? pal.mid : pal.outer)) : pal.smoke;
+          targetCtx.beginPath(); targetCtx.arc(px + sm.ox * (0.5 + sp * 0.7), sy, sr, 0, Math.PI * 2); targetCtx.fill();
+        }
+        // Arcing neon-lit debris clods
+        for (const d of fx.debris) {
+          targetCtx.save();
+          targetCtx.translate(px + d.x, py + d.y);
+          targetCtx.rotate(d.rot);
+          targetCtx.globalAlpha = fade * 0.95;
+          targetCtx.fillStyle = d.hot ? (p < 0.5 ? pal.mid : pal.outer) : '#261838';
+          targetCtx.fillRect(-d.sz * 0.5, -d.sz * 0.5, d.sz, d.sz * 0.78);
+          targetCtx.restore();
+        }
+      } else if (fx.id === 'fire.amber-spark-drops') {
+        // Hot contact star/ignition flare
+        if (fx.t < 0.30) {
+          const ip = fx.t / 0.30;
+          targetCtx.save();
+          targetCtx.globalCompositeOperation = 'lighter';
+          targetCtx.globalAlpha = (1 - ip) * 0.92;
+          const ig = targetCtx.createRadialGradient(px, py, 2, px, py, fx.flareR * 1.4);
+          ig.addColorStop(0, pal.core); ig.addColorStop(0.45, pal.mid); ig.addColorStop(1, 'rgba(0,0,0,0)');
+          targetCtx.fillStyle = ig;
+          targetCtx.beginPath(); targetCtx.arc(px, py, fx.flareR * 1.4, 0, Math.PI * 2); targetCtx.fill();
+          targetCtx.restore();
+        }
+        // Molten amber drops arcing into pearls
+        for (const dr of fx.drops) {
+          const dt = fx.t - dr.delay;
+          if (dt <= 0) continue;
+          const dp = Math.min(1, dt / (fx.dur - dr.delay));
+          const dx = px + dr.vx * dt;
+          const dy = py + dr.vy * dt + 430 * dt * dt;
+          const vyNow = dr.vy + 860 * dt;
+          targetCtx.globalAlpha = (1 - dp) * 0.96;
+          if (dp < 0.38) {
+            // Elongated streak needle
+            const nx = dx - dr.vx * 0.032, ny = dy - vyNow * 0.032;
+            targetCtx.strokeStyle = dp < 0.16 ? pal.core : pal.mid;
+            targetCtx.lineWidth = dr.sz * 0.95;
+            targetCtx.lineCap = 'round';
+            targetCtx.beginPath(); targetCtx.moveTo(nx, ny); targetCtx.lineTo(dx, dy); targetCtx.stroke();
+          } else {
+            // Rounded glowing amber pearl drop
+            targetCtx.fillStyle = dp < 0.72 ? pal.mid : pal.outer;
+            targetCtx.beginPath(); targetCtx.arc(dx, dy, dr.sz * (1 - dp * 0.45), 0, Math.PI * 2); targetCtx.fill();
+            if (dr.glint) {
+              targetCtx.fillStyle = pal.core;
+              targetCtx.beginPath(); targetCtx.arc(dx - dr.sz * 0.25, dy - dr.sz * 0.25, Math.max(0.8, dr.sz * 0.32), 0, Math.PI * 2); targetCtx.fill();
+            }
+          }
+        }
+      }
+      targetCtx.restore();
+    }
+  }
+  window.__ovfxPlay = ovfxPlay;
+  window.__frameDebug = function() {
+    const f = (typeof kaze !== 'undefined') ? kaze : null;
+    if (!f) return null;
+    const t = (typeof actionGameClock === 'number') ? actionGameClock : (performance.now() * 0.001);
+    const baseIdx = _pickBaseFrameIdx(f, t);
+    const frameIdx = pickSpriteFrameIndex(f, t);
+    return { fid: f.hero && f.hero.id, state: f.state, moveKey: f.moveKey, baseIdx, frameIdx, inputDown: !!input.down, joyY: input.joyY, holdingDown: isHoldingDownInput() };
+  };
+  window.__setFighter = function(id) {
+    if (typeof kaze === 'undefined' || typeof ROSTER === 'undefined') return false;
+    const h = ROSTER.find(r => r.id === id);
+    if (!h) return false;
+    kaze.hero = h;
+    return true;
+  };
+  window.__forceMove = function(mk) {
+    if (typeof kaze === 'undefined') return false;
+    kaze.state = 'idle';
+    kaze.y = FLOOR_Y;
+    startAttack(kaze, mk);
+    return true;
+  };
+  window.__ovfxStats = () => ({ active: _ovfxList.length, counts: { ..._ovfxCounts } });
+
   function loop(ts) {
     try {
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.033, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
       if (mode === 'adventure') {
-        if (!isPaused) { stepAdventure(dt); }
+        if (!isPaused) { stepAdventure(dt); ovfxUpdate(dt); }
         renderAdventure();
       } else {
-        if (!isPaused) { step(dt); }
+        if (!isPaused) { if (ultSeq) updateUltSeq(dt); else step(dt); ovfxUpdate(dt); }
         if (mode === 'charSelect') { drawRooftopStage(totalTime); drawCharPreview(totalTime); } else { render(); }
       }
       window.__v30Frames = (window.__v30Frames || 0) + 1;
@@ -13400,6 +13984,10 @@
   // =========================================================================
   // === v41 ADVENTURE MODE: TMNT / Streets of Rage 2.5D Belt-Scroller ===
   // =========================================================================
+
+  // v43 Adventure Zone 2 masked ambush ninja cameo (anime-kunoichi-throw.png -> sprites/ambush_ninja.webp)
+  const _ambushNinjaImg = new Image();
+  _ambushNinjaImg.src = 'sprites/ambush_ninja.webp';
   const ADV_WORLD_W = 3600;
   const ADV_LANE_TOP = 475;
   const ADV_LANE_BOT = 655;
@@ -13628,6 +14216,7 @@
           advBurst(c.x, c.y - 24, '#b45309', 8, 180);
           hitAny = true;
           if (c.hp <= 0) {
+          try { ovfxPlay('explosion.landmine', { x: c.x, y: c.y, element: 'fire', seed: 1, scale: 0.72, groundSquash: 0.45, advSpace: true }); ovfxPlay('fire.amber-spark-drops', { x: c.x, y: c.y - 24, element: 'fire', seed: 1, scale: 0.75, groundSquash: 0.45, advSpace: true }); } catch (e) {}
             c.broken = true;
             adv.cratesBroken++;
             adv.score += 150;
@@ -13951,7 +14540,8 @@
         ctx.restore();
       } else if (item.k === 'enemy') {
         const e = item.o;
-        const sp = (typeof FIGHTER_STRIPS !== 'undefined' && FIGHTER_STRIPS[e.spriteId] && FIGHTER_STRIPS[e.spriteId].complete && FIGHTER_STRIPS[e.spriteId].naturalWidth > 0) ? FIGHTER_STRIPS[e.spriteId] : null;
+        const _useAmbush = (e.type === 'rogue' && _ambushNinjaImg.complete && _ambushNinjaImg.naturalWidth > 0);
+        const sp = _useAmbush ? null : ((typeof FIGHTER_STRIPS !== 'undefined' && FIGHTER_STRIPS[e.spriteId] && FIGHTER_STRIPS[e.spriteId].complete && FIGHTER_STRIPS[e.spriteId].naturalWidth > 0) ? FIGHTER_STRIPS[e.spriteId] : null);
         const h = e.type === 'boss' ? 236 : (e.type === 'bruiser' ? 212 : 186);
         const rim = e.type === 'boss' ? '#ef4444' : (e.type === 'bruiser' ? '#f59e0b' : (e.type === 'rogue' ? '#c084fc' : '#f43f5e'));
         ctx.fillStyle = 'rgba(0,0,0,0.38)';
@@ -13963,7 +14553,14 @@
         hg.addColorStop(0, e.hurtTimer > 0 ? '#ffffff' : rim); hg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(wx, e.y - h * 0.46, h * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        if (sp) {
+        if (_useAmbush) {
+          ctx.save();
+          ctx.translate(wx, e.y);
+          ctx.scale(e.facing >= 0 ? 1 : -1, 1);
+          if (e.hurtTimer > 0) ctx.globalAlpha = 0.72;
+          ctx.drawImage(_ambushNinjaImg, -h * 0.48, -h + 12, h * 0.96, h * 0.96);
+          ctx.restore();
+        } else if (sp) {
           const fakeF = { isKaze: false, hero: e.hero, facing: e.facing, state: e.state === 'hurt' ? 'hitstun' : e.state, moveKey: e.state === 'attack' ? 'heavy' : '', y: FLOOR_Y };
           const fi = (typeof getFighterAnimFrameIdx === 'function') ? getFighterAnimFrameIdx(fakeF, adv.t) : (e.state === 'attack' ? 4 : (e.state === 'walk' ? Math.floor(adv.t * 8) % 2 : 0));
           drawSpriteFrame(sp, fi, wx, e.y, h, e.facing, 0, 1, 1, e.hurtTimer > 0 ? 0.72 : 1);
@@ -14028,6 +14625,38 @@
       ctx.fillText(pop.txt, pop.x - adv.camX, pop.y);
       ctx.restore();
     }
+
+    // === v43 Game Visuals: Shrine Lanterns, Wet Asphalt Reflections & Drifting Embers ===
+    for (let li = 0; li < 6; li++) {
+      const lx = ((li * 320 - adv.camX * 0.55) % (SW + 320) + (SW + 320)) % (SW + 320) - 160;
+      const ly = 212 + Math.sin(adv.t * 1.4 + li) * 3;
+      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, 62);
+      lg.addColorStop(0, li % 2 === 0 ? 'rgba(255,140,66,0.34)' : 'rgba(56,240,255,0.28)');
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, ly, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = li % 2 === 0 ? '#ff6b35' : '#38f0ff';
+      ctx.fillRect(lx - 8, ly - 11, 16, 22);
+      ctx.fillStyle = '#0c0f18';
+      ctx.fillRect(lx - 10, ly - 13, 20, 4);
+      ctx.fillRect(lx - 10, ly + 9, 20, 4);
+      // Broken neon puddle reflection on wet street below each lantern
+      ctx.save();
+      ctx.globalAlpha = 0.14 + Math.sin(adv.t * 3.1 + li * 2) * 0.04;
+      ctx.fillStyle = li % 2 === 0 ? '#ff6b35' : '#38f0ff';
+      ctx.fillRect(lx - 22, 540 + (li % 3) * 34, 44, 6);
+      ctx.fillRect(lx - 14, 550 + (li % 3) * 34, 28, 4);
+      ctx.restore();
+    }
+    // Subtle drifting warm embers
+    for (let ei = 0; ei < 10; ei++) {
+      const ex = ((ei * 151 + adv.t * (18 + ei * 3)) % (SW + 40)) - 20;
+      const ey = ((ei * 83 - adv.t * (24 + (ei % 4) * 9)) % 520 + 520) % 520 + 120;
+      ctx.fillStyle = ei % 3 === 0 ? 'rgba(255,221,119,0.55)' : 'rgba(56,240,255,0.40)';
+      ctx.fillRect(ex, ey, 3, 3);
+    }
+
+    ovfxDraw(ctx, adv.camX, true);
     if (adv.flash > 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.fillRect(0, 0, SW, SH);
